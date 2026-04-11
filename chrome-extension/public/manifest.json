@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "DevSphere Plugin",
+  "version": "1.0",
+  "description": "Injects repository analysis into GitHub PRs",
+  "background": {
+    "service_worker": "src/background/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://github.com/*"],
+      "js": ["src/content/content.js"]
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup/popup.html"
+  },
+  "permissions": ["storage", "activeTab", "scripting"]
+}
