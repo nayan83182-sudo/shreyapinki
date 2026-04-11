@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    env_file:
+      - .env.example
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - archetype-net
+
+  neo4j:
+    image: neo4j:5.9.0
+    env_file:
+      - .env.example
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4j_data:/data
+    networks:
+      - archetype-net
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.4.0
+    env_file:
+      - .env.example
+    ports:
+      - "2181:2181"
+    networks:
+      - archetype-net
+
+  kafka:
+    image: confluentinc/cp-kafka:7.4.0
+    depends_on:
+      - zookeeper
+    env_file:
+      - .env.example
+    ports:
+      - "9092:9092"
+    networks:
+      - archetype-net
+
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+      - neo4j
+      - kafka
+    env_file:
+      - .env.example
+    networks:
+      - archetype-net
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - archetype-net
+
+volumes:
+  postgres_data:
+  neo4j_data:
+
+networks:
+  archetype-net:
+    driver: bridge
